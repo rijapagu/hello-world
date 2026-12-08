@@ -19,7 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import com.dailystrength.domain.model.ExerciseCategory
 import com.dailystrength.domain.model.MuscleGroup
-import com.dailystrength.presentation.coach.CoachAnimation
+import com.dailystrength.presentation.coach.ExerciseDemo
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,7 +47,7 @@ fun ExerciseAnimationPlayer(
     var replayKey by remember { mutableIntStateOf(0) }
 
     // A real glTF/glb asset (URL or .glb path) renders in interactive 3D; otherwise we fall back to
-    // the dependency-free schematic so every exercise always has a working demonstration.
+    // our own demo: the realistic 3D coach when the exercise has a clip, else the anatomical 2D coach.
     val is3d = animationRef != null &&
         (animationRef.startsWith("http") || animationRef.endsWith(".glb"))
 
@@ -65,7 +65,7 @@ fun ExerciseAnimationPlayer(
         } else {
             // Restart the coach loop on replay by keying it on replayKey.
             key(replayKey) {
-                CoachAnimation(
+                ExerciseDemo(
                     exerciseId = exerciseId,
                     category = category,
                     targetMuscles = targetMuscles,

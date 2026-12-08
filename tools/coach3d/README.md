@@ -1,0 +1,28 @@
+# coach3d — realistic 3D exercise clips
+
+Generates the animated `.glb` demos in `app/src/main/assets/models/` with headless Blender + MPFB2
+(MakeHuman). The human (base mesh, targets, rig) is **CC0**; MPFB's GPL code only *generates* the
+character, so the exported model carries no GPL obligation.
+
+## Setup (once)
+```bash
+uv venv -p 3.13 bvenv && uv pip install -p bvenv bpy==5.1.2
+git clone --depth 1 -b v2.0.18 https://github.com/makehumancommunity/mpfb2
+mkdir -p ~/.config/blender/5.1/extensions/user_default
+cp -r mpfb2/src/mpfb ~/.config/blender/5.1/extensions/user_default/mpfb
+```
+
+## Files
+- `mh_human.py` — builds the muscular male (macros + athletic local targets: lats, delts, arms…).
+- `render_pullup.py` — still Cycles renders (from behind, lats highlighted) to review the look.
+  `bvenv/bin/python render_pullup.py out/ 64`
+- `export_pullup.py` — animates the pull-up (IK on the bar, baked to bone keys), bakes the look
+  into vertex colours (clay skin, shorts, hair, shoes, cavity shading) and the lats mask into an
+  emissive texture, and exports the `.glb`.
+  `bvenv/bin/python export_pullup.py ../../app/src/main/assets/models/pullup.glb`
+
+## App contract
+`presentation/coach/Coach3dLibrary.kt` maps exercise ids → clips. Keep `durationSec` and
+`effortKeys` in sync with `KEYS` in the export script: the app drives the clock itself and pulses
+the `Body` material's `emissiveFactor` with the effort curve, so the target muscle glows when it
+works. Exercises without a clip (or if 3D fails) use the anatomical 2D coach.

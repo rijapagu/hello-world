@@ -41,7 +41,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
-import com.dailystrength.presentation.coach.CoachAnimation
+import com.dailystrength.presentation.coach.ExerciseDemo
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -151,7 +151,7 @@ private fun ExerciseView(
 
         Spacer(Modifier.height(12.dp))
         // The coach demonstrates the movement: start position → movement → end position, looping.
-        CoachAnimation(
+        ExerciseDemo(
             exerciseId = item.exerciseId,
             category = item.category,
             targetMuscles = item.targetMuscles,
@@ -258,7 +258,7 @@ private fun RestView(state: WorkoutUiState, onSkip: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
-            CoachAnimation(
+            ExerciseDemo(
                 exerciseId = next.exerciseId,
                 category = next.category,
                 targetMuscles = next.targetMuscles,
@@ -301,7 +301,7 @@ private fun IntroView(state: WorkoutUiState, onStart: () -> Unit) {
             fontSize = 14.sp,
         )
         Spacer(Modifier.height(10.dp))
-        CoachAnimation(
+        ExerciseDemo(
             exerciseId = item.exerciseId,
             category = item.category,
             targetMuscles = item.targetMuscles,
