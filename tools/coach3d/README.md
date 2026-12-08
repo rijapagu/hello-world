@@ -16,13 +16,18 @@ cp -r mpfb2/src/mpfb ~/.config/blender/5.1/extensions/user_default/mpfb
 - `mh_human.py` — builds the muscular male (macros + athletic local targets: lats, delts, arms…).
 - `render_pullup.py` — still Cycles renders (from behind, lats highlighted) to review the look.
   `bvenv/bin/python render_pullup.py out/ 64`
-- `export_pullup.py` — animates the pull-up (IK on the bar, baked to bone keys), bakes the look
+- `build_clips.py` — **the main entry point**: one table (`CLIPS`) declares every bar exercise
+  (grip, keyframes with height / scapular elevation / lateral shift, glowing muscles, band prop)
+  and exports them all. Straight-arm keys solve the body height so elbows stay locked.
+  `bvenv/bin/python build_clips.py ../../app/src/main/assets/models [clip ...]`
+- `export_pullup.py` — shared helpers (cavity shading, colour baking, glow texture). Its own
+  entry point is the first prototype: animates the pull-up (IK on the bar, baked to bone keys), bakes the look
   into vertex colours (clay skin, shorts, hair, shoes, cavity shading) and the lats mask into an
   emissive texture, and exports the `.glb`.
   `bvenv/bin/python export_pullup.py ../../app/src/main/assets/models/pullup.glb`
 
 ## App contract
 `presentation/coach/Coach3dLibrary.kt` maps exercise ids → clips. Keep `durationSec` and
-`effortKeys` in sync with `KEYS` in the export script: the app drives the clock itself and pulses
+`effortKeys` in sync with `CLIPS` in build_clips.py: the app drives the clock itself and pulses
 the `Body` material's `emissiveFactor` with the effort curve, so the target muscle glows when it
 works. Exercises without a clip (or if 3D fails) use the anatomical 2D coach.
