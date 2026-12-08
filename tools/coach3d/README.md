@@ -26,8 +26,18 @@ cp -r mpfb2/src/mpfb ~/.config/blender/5.1/extensions/user_default/mpfb
   emissive texture, and exports the `.glb`.
   `bvenv/bin/python export_pullup.py ../../app/src/main/assets/models/pullup.glb`
 
+## Hologram look
+- `materials/holo.mat` — Filament material (unlit, additive): fresnel rim, definition lines and
+  white-hot target muscle pulsing with `effort`; also draws the mirrored floor reflection.
+  Compile with the matc of the Filament version SceneView uses (1.52.0):
+  `matc -p mobile -a opengl -a vulkan -o app/src/main/assets/materials/holo.filamat holo.mat`
+  It needs `requires: [color, tangents]` — unlit materials only get normals through tangents.
+- Clips pack the hologram data in COLOR_0: R = muscle-definition lines (cavity), G = target muscle.
+- `muscle_map.py` — renders the front/back hologram outline and one soft mask per MuscleGroup
+  (then converted to white+alpha PNGs in `res/drawable-nodpi/map_*.png`).
+
 ## App contract
 `presentation/coach/Coach3dLibrary.kt` maps exercise ids → clips. Keep `durationSec` and
-`effortKeys` in sync with `CLIPS` in build_clips.py: the app drives the clock itself and pulses
-the `Body` material's `emissiveFactor` with the effort curve, so the target muscle glows when it
+`effortKeys` in sync with `CLIPS` in build_clips.py: the app drives the clock itself and feeds the
+effort curve to the hologram material, so the target muscle glows when it
 works. Exercises without a clip (or if 3D fails) use the anatomical 2D coach.

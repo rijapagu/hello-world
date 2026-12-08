@@ -1,0 +1,44 @@
+// Hologram coach material (Daily Strength). Unlit + additive: blue fresnel rim, glowing muscle
+// definition lines (cavity, vertex colour R), white-hot target muscle (vertex colour G) pulsing
+// with `effort`. The same material draws the floor reflection (mirrored instance) with a fade.
+material {
+    name : Holo,
+    shadingModel : unlit,
+    blending : add,
+    depthWrite : false,
+    culling : back,
+    doubleSided : false,
+    requires : [ color, tangents ],
+    parameters : [
+        { type : float3, name : rimColor },
+        { type : float3, name : hotColor },
+        { type : float,  name : effort },
+        { type : float,  name : useColor },
+        { type : float,  name : intensity },
+        { type : float,  name : floorY },
+        { type : float,  name : reflection }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        highp vec3 n = normalize(getWorldGeometricNormalVector());
+        highp vec3 v = normalize(getWorldViewVector());
+        float facing = clamp(abs(dot(n, v)), 0.0, 1.0);
+        float rim = pow(1.0 - facing, 2.2);
+        vec4 c = getColor();
+        float cav = c.r * materialParams.useColor;
+        float glow = c.g * materialParams.useColor;
+        float base = 0.015 + rim * 1.4 + cav * cav * 0.6 + (1.0 - materialParams.useColor) * 0.35;
+        // the working muscle keeps its relief: brighter rim + definition lines, scaled by effort
+        float heat = glow * glow * (0.08 + 0.92 * materialParams.effort);
+        vec3 col = materialParams.rimColor * base * (1.0 - 0.25 * heat)
+                 + materialParams.hotColor * heat * (0.35 + 0.9 * rim + 0.45 * cav);
+        if (materialParams.reflection > 0.0) {
+            float depth = materialParams.floorY - getUserWorldPosition().y;
+            col *= materialParams.reflection * (1.0 - smoothstep(0.0, 0.7, depth));
+        }
+        material.baseColor = vec4(col * materialParams.intensity, 1.0);
+    }
+}

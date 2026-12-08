@@ -109,6 +109,27 @@ def paint_glow(mesh, rig, regions):
         attr.data[i].color = (k, k, k, 1.0)
 
 
+def holo_colors(mesh):
+    """Data for the app's hologram material, packed in COLOR_0:
+    R = muscle-definition lines (cavity), G = target-muscle mask, B = unused."""
+    cav = ep.cavity(mesh)
+    glow = mesh.data.color_attributes["glow"].data
+    col = mesh.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+    for i, c in enumerate(cav):
+        col.data[i].color = (c, glow[i].color[0], 0.0, 1.0)
+    mesh.data.color_attributes.remove(mesh.data.color_attributes["glow"])
+    mesh.data.color_attributes.active_color = mesh.data.color_attributes["Col"]
+    mat = bpy.data.materials.new("Body")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Col"
+    nt.links.new(vc.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    mat.use_backface_culling = True
+    mesh.data.materials.clear()
+    mesh.data.materials.append(mat)
+
+
 # ───────────────────────────── rig helpers ─────────────────────────────
 def elevate(rig, deg):
     for side, sign in (("L", 1), ("R", -1)):
@@ -241,13 +262,7 @@ def build(name, spec):
     mh_human.mp("services.targetservice", "TargetService").bake_targets(mesh)
     rp.strip_helpers(mesh)
     paint_glow(mesh, rig, spec["glow"])
-    rp.paint_regions(mesh)
-    ep.combine_colors(mesh)
-    glow = ep.bake_glow_texture(mesh)
-    for n in ("glow", "shorts", "hair", "shoes"):
-        mesh.data.color_attributes.remove(mesh.data.color_attributes[n])
-    mesh.data.color_attributes.active_color = mesh.data.color_attributes["Col"]
-    ep.export_material(mesh, glow)
+    holo_colors(mesh)
 
     grip = spec["grip"]
     if grip == "commando":  # bar runs front-to-back; hands in line, left in front
