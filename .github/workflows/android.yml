@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # needed to publish the APK release on manual runs
 
 concurrency:
   group: android-ci-${{ github.ref }}
@@ -58,3 +58,17 @@ jobs:
           name: daily-strength-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: warn
+
+      # Manual runs (Actions → Android CI → Run workflow) publish the APK to a permanent
+      # "apk-latest" release, downloadable straight from a phone (artifacts expire in 90 days).
+      - name: Publish APK release
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk DailyStrength.apk
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest \
+            --target "${{ github.sha }}" --prerelease \
+            --title "Daily Strength — último APK" \
+            --notes "APK de prueba (debug). Desde el teléfono toca DailyStrength.apk, descárgalo e instálalo (permite 'orígenes desconocidos'). Requiere Android 8.0+."
+          gh release upload apk-latest DailyStrength.apk --clobber
