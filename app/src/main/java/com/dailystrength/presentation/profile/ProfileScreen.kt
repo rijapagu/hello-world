@@ -86,7 +86,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f)) {
                 Text("Coach con IA", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold)
-                Text("Si se desactiva, los workouts usan el motor de reglas.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text("Si se desactiva, los entrenamientos usan el motor de reglas.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             Switch(checked = state.aiEnabled, onCheckedChange = viewModel::onToggleAi)
         }

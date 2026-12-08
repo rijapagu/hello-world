@@ -98,7 +98,7 @@ private fun StatHeader(
             StatCard(label = "Récord", value = longestStreak.toString(), modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(label = "Workouts totales", value = totalWorkouts.toString(), modifier = Modifier.weight(1f))
+            StatCard(label = "Entrenamientos", value = totalWorkouts.toString(), modifier = Modifier.weight(1f))
             StatCard(label = "Tiempo aprox", value = "$tiempoAproxMin min", modifier = Modifier.weight(1f))
         }
     }

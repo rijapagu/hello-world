@@ -39,12 +39,13 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         exerciseDaoProvider: Provider<ExerciseDao>,
     ): DailyStrengthDatabase {
-        // Application-scoped seeding scope; the seed runs once on database creation.
+        // The exercise library is static app content: upsert it on every open so text/content updates
+        // (e.g. translations) reach existing installs. User data lives in other tables and is untouched.
         val seedScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         return Room.databaseBuilder(context, DailyStrengthDatabase::class.java, DailyStrengthDatabase.NAME)
             .addCallback(object : RoomDatabase.Callback() {
-                override fun onCreate(db: SupportSQLiteDatabase) {
-                    super.onCreate(db)
+                override fun onOpen(db: SupportSQLiteDatabase) {
+                    super.onOpen(db)
                     seedScope.launch {
                         exerciseDaoProvider.get().upsertAll(ExerciseSeed.exercises.map { it.toEntity() })
                     }

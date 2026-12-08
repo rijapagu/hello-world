@@ -5,14 +5,17 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -41,6 +44,9 @@ import com.dailystrength.domain.model.ExerciseCategory
  */
 class StreakWidget : GlanceAppWidget() {
 
+    /** Lets the user resize from a tiny 1×1 flame up to the full card. */
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, COMPACT, LARGE))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = loadStreakWidgetData(context)
         provideContent { WidgetContent(data) }
@@ -67,27 +73,33 @@ class StreakWidget : GlanceAppWidget() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            val size = LocalSize.current
+            val tiny = size.width < 100.dp
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     provider = ImageProvider(R.drawable.ic_flame_white),
                     contentDescription = null,
-                    modifier = GlanceModifier.size(30.dp),
+                    modifier = GlanceModifier.size(if (tiny) 22.dp else 30.dp),
                 )
                 Spacer(GlanceModifier.width(4.dp))
                 Text(
                     text = "${data.currentStreak}",
-                    style = TextStyle(color = White, fontSize = 30.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = White, fontSize = if (tiny) 22.sp else 30.sp, fontWeight = FontWeight.Bold),
                 )
             }
-            Spacer(GlanceModifier.height(2.dp))
-            Text(
-                text = headline(data),
-                style = TextStyle(color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-            )
-            Text(
-                text = detail(data),
-                style = TextStyle(color = WhiteSoft, fontSize = 11.sp, textAlign = TextAlign.Center),
-            )
+            if (!tiny) {
+                Spacer(GlanceModifier.height(2.dp))
+                Text(
+                    text = headline(data),
+                    style = TextStyle(color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                )
+            }
+            if (size.height >= 100.dp) {
+                Text(
+                    text = detail(data),
+                    style = TextStyle(color = WhiteSoft, fontSize = 11.sp, textAlign = TextAlign.Center),
+                )
+            }
         }
     }
 
@@ -114,6 +126,9 @@ class StreakWidget : GlanceAppWidget() {
     }
 
     private companion object {
+        val SMALL = DpSize(60.dp, 60.dp)
+        val COMPACT = DpSize(130.dp, 60.dp)
+        val LARGE = DpSize(130.dp, 110.dp)
         val Done = ColorProvider(Color(0xFFFF6A2C))
         val AtRisk = ColorProvider(Color(0xFFC81E3A))
         val Idle = ColorProvider(Color(0xFF16161D))

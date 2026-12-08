@@ -48,7 +48,7 @@ class StatsViewModel @Inject constructor(
         "assisted_pullup" to "Dominadas",
         "push_up" to "Flexiones",
         "dip" to "Fondos",
-        "ab_wheel_rollout" to "Ab Wheel",
+        "ab_wheel_rollout" to "Rueda abdominal",
     )
 
     private val seriesFlows = trackedLifts.map { (id, label) ->

@@ -12,3 +12,9 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 
 Poses use a side view: floor at `y = 1`, figure facing `+x`, hip position + torso angle + hand/ankle
 targets; elbows and knees are solved with two-bone IK. Review the PNG sheets after any change.
+
+`render_anat.py` previews the anatomical figure (same muscle profiles as `CoachAnimation.kt`):
+
+```bash
+.venv/bin/python tools/coach/render_anat.py /tmp/anat.png PUSH_UP,SQUAT,PULL_UP tools/coach
+```

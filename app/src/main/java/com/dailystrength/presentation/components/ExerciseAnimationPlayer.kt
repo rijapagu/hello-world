@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import com.dailystrength.domain.model.ExerciseCategory
+import com.dailystrength.domain.model.MuscleGroup
 import com.dailystrength.presentation.coach.CoachAnimation
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ fun ExerciseAnimationPlayer(
     modifier: Modifier = Modifier,
     exerciseId: String? = null,
     category: ExerciseCategory? = null,
+    targetMuscles: Set<MuscleGroup> = emptySet(),
 ) {
     // `replayKey` restarts the looping transition when the user taps replay.
     var replayKey by remember { mutableIntStateOf(0) }
@@ -66,6 +68,7 @@ fun ExerciseAnimationPlayer(
                 CoachAnimation(
                     exerciseId = exerciseId,
                     category = category,
+                    targetMuscles = targetMuscles,
                     modifier = Modifier.fillMaxSize().padding(16.dp),
                 )
             }

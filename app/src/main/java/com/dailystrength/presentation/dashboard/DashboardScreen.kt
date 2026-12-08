@@ -109,7 +109,7 @@ private fun DashboardContent(
     Text(text = "días de racha", color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(8.dp))
     Text(
-        text = "Récord ${snapshot.streak.longestStreak} · ${snapshot.streak.totalWorkouts} workouts · ${snapshot.avatarStage.displayName}",
+        text = "Récord ${snapshot.streak.longestStreak} · ${snapshot.streak.totalWorkouts} entrenos · ${snapshot.avatarStage.displayName}",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 13.sp,
     )
@@ -127,7 +127,7 @@ private fun DashboardContent(
             Spacer(Modifier.height(6.dp))
             Text(
                 text = workout?.let { "${categoryLabel(it.category)} · ${it.plannedDurationMin} min" }
-                    ?: "Sin workout aún",
+                    ?: "Sin entrenamiento aún",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
@@ -153,7 +153,7 @@ private fun DashboardContent(
             fontWeight = FontWeight.Bold,
         )
         workout != null -> {
-            PrimaryButton(text = "Continuar workout", onClick = onContinue)
+            PrimaryButton(text = "Continuar entrenamiento", onClick = onContinue)
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Regenerar") }
         }
@@ -186,7 +186,7 @@ private fun SportDialog(onSelect: (SportContext) -> Unit, onDismiss: () -> Unit)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("¿Jugaste hoy?") },
-        text = { Text("Adaptamos el workout si ya jugaste tenis o pádel.") },
+        text = { Text("Adaptamos el entrenamiento si ya jugaste tenis o pádel.") },
         confirmButton = {
             Column {
                 DialogChoice("Tenis") { onSelect(SportContext.TENNIS) }

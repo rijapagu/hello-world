@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailystrength.domain.avatar.AvatarStageCalculator
 import com.dailystrength.domain.model.ExerciseCategory
+import com.dailystrength.domain.model.MuscleGroup
 import com.dailystrength.domain.repository.ExerciseRepository
 import com.dailystrength.domain.repository.StreakRepository
 import com.dailystrength.domain.repository.WorkoutRepository
@@ -31,8 +32,10 @@ data class WorkoutItemUi(
     val workoutExerciseId: Long,
     val exerciseId: String,
     val category: ExerciseCategory?,
+    val targetMuscles: Set<MuscleGroup>,
     val name: String,
     val instructions: List<String>,
+    val commonMistakes: List<String>,
     val targetSets: Int,
     val targetReps: Int?,
     val targetHoldSeconds: Int?,
@@ -51,6 +54,9 @@ data class WorkoutUiState(
     val holdLeft: Int? = null,
     val holdRunning: Boolean = false,
     val finishing: Boolean = false,
+    /** "Get ready" preview of the upcoming exercise, shown before its first set. */
+    val intro: Boolean = false,
+    val introLeft: Int = 0,
     /** Current streak, shown during the workout to keep the goal in sight. */
     val streak: Int = 0,
     /** Avatar muscularity 0..1 from the evolution stage; drives how strong the coach looks. */
@@ -86,6 +92,8 @@ class WorkoutViewModel @Inject constructor(
 
     private var restJob: Job? = null
     private var holdJob: Job? = null
+    private var introJob: Job? = null
+    private var introPending = false
 
     init {
         viewModelScope.launch { load() }
@@ -107,8 +115,10 @@ class WorkoutViewModel @Inject constructor(
                 workoutExerciseId = we.id,
                 exerciseId = we.exerciseId,
                 category = exercise?.category,
+                targetMuscles = exercise?.targetMuscles ?: emptySet(),
                 name = exercise?.name ?: we.exerciseId,
                 instructions = exercise?.instructions ?: emptyList(),
+                commonMistakes = exercise?.commonMistakes ?: emptyList(),
                 targetSets = we.targetSets,
                 targetReps = we.targetReps,
                 targetHoldSeconds = we.targetHoldSeconds,
@@ -126,6 +136,28 @@ class WorkoutViewModel @Inject constructor(
                 muscle = muscle,
             )
         }
+        if (items.isNotEmpty()) startIntro(FIRST_INTRO_SECONDS)
+    }
+
+    /** Shows the upcoming exercise (demo, cues, mistakes) with a short countdown before the set. */
+    private fun startIntro(seconds: Int) {
+        introJob?.cancel()
+        _uiState.update { it.copy(intro = true, introLeft = seconds) }
+        introJob = viewModelScope.launch {
+            var left = seconds
+            while (left > 0) {
+                delay(1000)
+                left--
+                _uiState.update { it.copy(introLeft = left) }
+            }
+            _uiState.update { it.copy(intro = false) }
+        }
+    }
+
+    /** Skips the remaining "get ready" countdown. */
+    fun startNow() {
+        introJob?.cancel()
+        _uiState.update { it.copy(intro = false, introLeft = 0) }
     }
 
     fun increment() = _uiState.update { it.copy(repInput = (it.repInput + 1).coerceAtMost(99)) }
@@ -196,6 +228,7 @@ class WorkoutViewModel @Inject constructor(
                         holdRunning = false,
                     )
                 }
+                introPending = true
                 startRest(item.restSeconds)
             }
         }
@@ -203,7 +236,10 @@ class WorkoutViewModel @Inject constructor(
 
     private fun startRest(seconds: Int) {
         restJob?.cancel()
-        if (seconds <= 0) return
+        if (seconds <= 0) {
+            onRestDone()
+            return
+        }
         _uiState.update { it.copy(resting = true, restLeft = seconds) }
         restJob = viewModelScope.launch {
             var left = seconds
@@ -212,13 +248,21 @@ class WorkoutViewModel @Inject constructor(
                 left--
                 _uiState.update { it.copy(restLeft = left) }
             }
-            _uiState.update { it.copy(resting = false) }
+            onRestDone()
         }
     }
 
     fun skipRest() {
         restJob?.cancel()
+        onRestDone()
+    }
+
+    private fun onRestDone() {
         _uiState.update { it.copy(resting = false, restLeft = 0) }
+        if (introPending) {
+            introPending = false
+            startIntro(NEXT_INTRO_SECONDS)
+        }
     }
 
     private fun finish() {
@@ -233,6 +277,12 @@ class WorkoutViewModel @Inject constructor(
     override fun onCleared() {
         restJob?.cancel()
         holdJob?.cancel()
+        introJob?.cancel()
         super.onCleared()
+    }
+
+    private companion object {
+        const val FIRST_INTRO_SECONDS = 10
+        const val NEXT_INTRO_SECONDS = 6
     }
 }

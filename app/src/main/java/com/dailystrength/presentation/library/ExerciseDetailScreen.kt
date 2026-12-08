@@ -89,6 +89,7 @@ private fun ExerciseDetailContent(exercise: Exercise) {
             animationRef = exercise.animationRef,
             exerciseId = exercise.id,
             category = exercise.category,
+            targetMuscles = exercise.targetMuscles,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp),

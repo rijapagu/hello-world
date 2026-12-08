@@ -72,11 +72,12 @@ fun WorkoutScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
             state.current == null -> Text(
-                "No hay workout para ejecutar.",
+                "No hay entrenamiento para hoy.",
                 modifier = Modifier.align(Alignment.Center),
                 color = MaterialTheme.colorScheme.onBackground,
             )
             state.resting -> RestView(state = state, onSkip = viewModel::skipRest)
+            state.intro -> IntroView(state = state, onStart = viewModel::startNow)
             else -> ExerciseView(
                 state = state,
                 onIncrement = viewModel::increment,
@@ -153,6 +154,7 @@ private fun ExerciseView(
         CoachAnimation(
             exerciseId = item.exerciseId,
             category = item.category,
+            targetMuscles = item.targetMuscles,
             muscle = state.muscle,
             modifier = Modifier
                 .weight(1f)
@@ -259,6 +261,7 @@ private fun RestView(state: WorkoutUiState, onSkip: () -> Unit) {
             CoachAnimation(
                 exerciseId = next.exerciseId,
                 category = next.category,
+                targetMuscles = next.targetMuscles,
                 muscle = state.muscle,
                 modifier = Modifier
                     .weight(1f)
@@ -272,6 +275,72 @@ private fun RestView(state: WorkoutUiState, onSkip: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         OutlinedButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text("Saltar descanso")
+        }
+    }
+}
+
+/** "Prepárate": watch the movement and read the key cues before doing it. */
+@Composable
+private fun IntroView(state: WorkoutUiState, onStart: () -> Unit) {
+    val item = state.current ?: return
+    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Header(state)
+        Spacer(Modifier.height(8.dp))
+        Text("PREPÁRATE", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Black, fontSize = 13.sp)
+        Text(
+            item.name,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        val target = item.targetHoldSeconds?.let { "$it s" } ?: item.targetReps?.let { "$it reps" } ?: ""
+        Text(
+            "${item.targetSets} series × $target",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 14.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        CoachAnimation(
+            exerciseId = item.exerciseId,
+            category = item.category,
+            targetMuscles = item.targetMuscles,
+            muscle = state.muscle,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
+                .padding(12.dp),
+        )
+        Spacer(Modifier.height(10.dp))
+        Column(modifier = Modifier.fillMaxWidth()) {
+            item.instructions.take(3).forEachIndexed { i, step ->
+                Text(
+                    "${i + 1}. $step",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            item.commonMistakes.take(2).forEach { mistake ->
+                Text(
+                    "✕ Evita: $mistake",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onStart,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+        ) {
+            Text("Empezar ya  ·  ${state.introLeft}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
 }
