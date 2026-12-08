@@ -87,6 +87,8 @@ private fun ExerciseDetailContent(exercise: Exercise) {
 
         ExerciseAnimationPlayer(
             animationRef = exercise.animationRef,
+            exerciseId = exercise.id,
+            category = exercise.category,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp),

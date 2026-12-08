@@ -30,6 +30,8 @@ data class AvatarUiState(
     val avatarId: String? = null,
     val renderUrl: String? = null,
     val glbUrl: String? = null,
+    /** Muscularity 0..1 of the in-app coach avatar, from the evolution stage. */
+    val muscle: Float = 0.1f,
     val editorUrl: String = "",
     val milestones: List<MilestoneUi> = emptyList(),
 )
@@ -54,6 +56,7 @@ class AvatarViewModel @Inject constructor(
             avatarId = avatarId,
             renderUrl = avatarProvider.renderUrl(avatarId, stage),
             glbUrl = avatarProvider.glbUrl(avatarId),
+            muscle = stage.definition,
             editorUrl = avatarProvider.editorUrl(),
             milestones = AvatarStage.entries.map { s ->
                 MilestoneUi(

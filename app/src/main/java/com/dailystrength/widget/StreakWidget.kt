@@ -9,9 +9,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -21,15 +24,20 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.dailystrength.R
 import com.dailystrength.domain.model.ExerciseCategory
 
 /**
- * The home-screen streak widget — the app's most important surface. Shows 🔥 streak, today's workout
- * and a one-tap Quick Start that deep-links into the start flow.
+ * The home-screen streak widget — the app's most important surface, styled like Duolingo's:
+ * a big flame + streak count on a color that tells the state at a glance
+ * (red = "save your streak", orange = done today). Tapping it deep-links into the start flow.
  */
 class StreakWidget : GlanceAppWidget() {
 
@@ -43,39 +51,57 @@ class StreakWidget : GlanceAppWidget() {
         val startIntent = Intent(Intent.ACTION_VIEW, Uri.parse("dailystrength://start"))
             .setPackage("com.dailystrength")
 
+        val background = when {
+            data.isCompletedToday -> Done
+            data.currentStreak > 0 -> AtRisk
+            else -> Idle
+        }
+
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(Background)
-                .padding(14.dp)
+                .cornerRadius(24.dp)
+                .background(background)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
                 .clickable(actionStartActivity(startIntent)),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🔥 ${data.currentStreak}", style = TextStyle(color = Flame, fontSize = 28.sp, fontWeight = FontWeight.Bold))
+                Image(
+                    provider = ImageProvider(R.drawable.ic_flame_white),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(30.dp),
+                )
+                Spacer(GlanceModifier.width(4.dp))
+                Text(
+                    text = "${data.currentStreak}",
+                    style = TextStyle(color = White, fontSize = 30.sp, fontWeight = FontWeight.Bold),
+                )
             }
-            Spacer(GlanceModifier.height(6.dp))
-            Text(text = subtitle(data), style = TextStyle(color = Muted, fontSize = 13.sp))
-            Spacer(GlanceModifier.height(8.dp))
+            Spacer(GlanceModifier.height(2.dp))
             Text(
-                text = if (data.isCompletedToday) "Hecho ✓" else "Empezar →",
-                style = TextStyle(
-                    color = if (data.isCompletedToday) Success else Flame,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
+                text = headline(data),
+                style = TextStyle(color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+            )
+            Text(
+                text = detail(data),
+                style = TextStyle(color = WhiteSoft, fontSize = 11.sp, textAlign = TextAlign.Center),
             )
         }
     }
 
-    private fun subtitle(data: StreakWidgetData): String {
-        val category = data.todayCategory?.let(::categoryLabel) ?: "Workout listo"
+    private fun headline(data: StreakWidgetData): String = when {
+        data.isCompletedToday -> "¡Racha salvada hoy!"
+        data.currentStreak > 0 -> "¡Salva tu racha!"
+        else -> "Empieza tu racha"
+    }
+
+    private fun detail(data: StreakWidgetData): String {
+        if (data.isCompletedToday) return "Vuelve mañana 💪"
+        val category = data.todayCategory?.let(::categoryLabel)
         val mins = data.durationMinutes?.let { " · $it min" } ?: ""
-        return when {
-            data.isCompletedToday -> "Completado hoy"
-            data.isAtRisk -> "¡No rompas la racha!"
-            else -> "$category$mins"
-        }
+        return if (category != null) "$category$mins · toca para empezar" else "Toca para entrenar"
     }
 
     private fun categoryLabel(category: ExerciseCategory): String = when (category) {
@@ -88,9 +114,10 @@ class StreakWidget : GlanceAppWidget() {
     }
 
     private companion object {
-        val Background = ColorProvider(Color(0xFF0B0B0F))
-        val Flame = ColorProvider(Color(0xFFFF6A2C))
-        val Muted = ColorProvider(Color(0xFF9A9AA6))
-        val Success = ColorProvider(Color(0xFF35C77A))
+        val Done = ColorProvider(Color(0xFFFF6A2C))
+        val AtRisk = ColorProvider(Color(0xFFC81E3A))
+        val Idle = ColorProvider(Color(0xFF16161D))
+        val White = ColorProvider(Color(0xFFFFFFFF))
+        val WhiteSoft = ColorProvider(Color(0xDDFFFFFF))
     }
 }

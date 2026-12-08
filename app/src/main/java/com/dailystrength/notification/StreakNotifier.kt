@@ -33,7 +33,7 @@ class StreakNotifier @Inject constructor(
         }
     }
 
-    fun notifyStreakAtRisk(currentStreak: Int) {
+    fun notifyStreakAtRisk(currentStreak: Int, lastCall: Boolean = false) {
         ensureChannel()
 
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("dailystrength://start"))
@@ -46,16 +46,20 @@ class StreakNotifier @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val text = if (currentStreak > 0) {
-            "Tu racha de $currentStreak días está en riesgo. 10 minutos bastan."
-        } else {
-            "Empieza hoy. Nunca cero."
+        val title = if (lastCall) "⏰ ¡Último aviso! Salva tu racha" else "🔥 No rompas la racha"
+        val text = when {
+            lastCall && currentStreak > 0 ->
+                "Quedan pocas horas para salvar tu racha de $currentStreak días. 10 minutos bastan."
+            lastCall -> "El día se acaba. Haz tu entrenamiento de hoy: nunca cero."
+            currentStreak > 0 -> "Aún no entrenas hoy. Tu racha de $currentStreak días te espera."
+            else -> "Empieza hoy tu racha. 10 minutos y listo."
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("🔥 No rompas la racha")
+            .setContentTitle(title)
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
             .setContentIntent(pending)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
